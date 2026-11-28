@@ -1,11 +1,17 @@
 FROM python:3.14-slim-bookworm
-COPY --from=ghcr.io/astral-sh/uv:0.5.9 /uv /uvx /bin/
+
+# Use a current uv binary compatible with the project's uv.lock format.
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 WORKDIR /simple-service
-COPY ./pyproject.toml ./uv.lock ./
-RUN uv sync --frozen
-COPY ./app ./app
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev
+
+COPY app ./app
 
 ENV PYTHONPATH=app
-CMD [ "uv", "run", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "10000"]
+
 EXPOSE 10000
+
+CMD ["uv", "run", "--no-sync", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "10000"]
