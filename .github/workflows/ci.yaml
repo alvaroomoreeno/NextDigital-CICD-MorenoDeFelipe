@@ -2,6 +2,7 @@ name: 🔎 Code Safety
 run-name: Running Code Safety for ${{ github.ref }} on ${{ github.event_name }} 🔎
 
 on:
+  push:
   pull_request:
     branches:
       - main
