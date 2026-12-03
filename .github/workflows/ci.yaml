@@ -1,9 +1,13 @@
-name: 🔎 Code Safety
 
-run-name: Running Code Safety for ${{ github.ref }} on ${{ github.event_name }} 🔎
+name: 🔎 Code Safety and Docker Publish
+
+run-name: Running CI/CD for ${{ github.ref }} on ${{ github.event_name }}
 
 on:
   pull_request:
+    branches:
+      - main
+  push:
     branches:
       - main
   workflow_call:
@@ -44,5 +48,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Build Docker image
-        run: docker build -t nextdigital-cicd:${{ github.sha }} .
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to DockerHub
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and publish Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            alvaroomoreeno/nextdigitalcicd:latest
+            alvaroomoreeno/nextdigitalcicd:${{ github.sha }}
