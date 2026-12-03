@@ -39,3 +39,10 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.0
       - run: uv run pytest
+
+  build-docker-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build Docker image
+        run: docker build -t nextdigital-cicd:${{ github.sha }} .
