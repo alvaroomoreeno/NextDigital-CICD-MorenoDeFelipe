@@ -67,3 +67,7 @@ jobs:
           tags: |
             alvaroomoreeno/nextdigitalcicd:latest
             alvaroomoreeno/nextdigitalcicd:${{ github.sha }}
+
+      - name: Trigger Render deployment
+        if: github.event_name == 'push'
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
